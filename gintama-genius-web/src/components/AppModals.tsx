@@ -3,7 +3,7 @@ import { PauseMenu } from './PauseMenu';
 import { AchievementToast } from './hud/AchievementToast';
 import { KeyboardShortcutsHelp } from './KeyboardShortcutsHelp';
 import { ScoreHistoryPanel } from './ScoreHistoryPanel';
-import { GameOverWithHistory } from './GameOverWithHistory';
+import GameOver from './GameOver';
 import type { GameState, Difficulty, TimeMode } from '../constants';
 import type { ScoreEntry } from '../hooks/useScoreHistory';
 import type { Achievement } from '../hooks/useAchievements';
@@ -12,7 +12,6 @@ interface AppModalsProps {
   gameState: GameState;
   score: number;
   highScore: number;
-  level: number;
   settings: { difficulty: Difficulty; timeMode: TimeMode };
   history: ScoreEntry[];
   showShortcuts: boolean;
@@ -29,7 +28,7 @@ interface AppModalsProps {
 }
 
 export const AppModals: React.FC<AppModalsProps> = ({
-  gameState, score, highScore, level, settings, history,
+  gameState, score, highScore, settings, history,
   showShortcuts, setShowShortcuts, showHistory, setShowHistory,
   isMuted, displayAchievement, togglePause, startGame, resetGame,
   toggleMute, clearHistory
@@ -37,12 +36,10 @@ export const AppModals: React.FC<AppModalsProps> = ({
   return (
     <>
       {gameState === 'GAME_OVER' && (
-        <GameOverWithHistory
+        <GameOver
           score={score}
           highScore={highScore}
           onRestart={resetGame}
-          level={level}
-          settings={settings}
         />
       )}
 

@@ -2,8 +2,6 @@ import { useState } from 'react';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { ToastProvider } from './components/Toast';
 import { useGameLogic } from './hooks/useGameLogic';
-import { useScoreHistory } from './hooks/useScoreHistory';
-import { useAchievements } from './hooks/useAchievements';
 import Menu from './components/Menu';
 import GameBoard from './components/GameBoard';
 import { TurnIndicator, StreakBadge, UrgentIndicator } from './components/hud';
@@ -35,10 +33,9 @@ const AppContent: React.FC = () => {
     resetGame,
     togglePause,
     recentlyUnlocked,
+    history,
+    clearHistory,
   } = useGameLogic();
-
-  const { history, clearHistory } = useScoreHistory();
-  const { recentlyUnlocked: achievementUnlocked } = useAchievements();
 
   const [showShortcuts, setShowShortcuts] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
@@ -48,7 +45,7 @@ const AppContent: React.FC = () => {
   const isFever = streak >= 10;
   const showDebugTools = import.meta.env.DEV;
 
-  const displayAchievement = achievementUnlocked || recentlyUnlocked;
+  const displayAchievement = recentlyUnlocked;
 
   useAppKeyboard(gameState, showShortcuts, setShowShortcuts, showHistory, setShowHistory, togglePause, toggleMute);
 
@@ -112,7 +109,6 @@ const AppContent: React.FC = () => {
         gameState={gameState}
         score={score}
         highScore={highScore}
-        level={level}
         settings={settings}
         history={history}
         showShortcuts={showShortcuts}
