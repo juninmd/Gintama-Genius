@@ -67,6 +67,8 @@ flowchart LR
 
 ## 🚀 Como Rodar Localmente
 
+Requisitos: Node.js 22+ e pnpm 9+.
+
 ```bash
 # Clone o repositório
 git clone https://github.com/juninmd/Gintama-Genius.git
@@ -74,8 +76,8 @@ git clone https://github.com/juninmd/Gintama-Genius.git
 # Entre na pasta da web
 cd Gintama-Genius/gintama-genius-web
 
-# Instale as dependências
-pnpm install
+# Instale as dependências (lockfile version 9)
+pnpm install --frozen-lockfile
 
 # Inicie o servidor de desenvolvimento
 pnpm dev
@@ -83,18 +85,23 @@ pnpm dev
 
 ## 🧪 Testes
 
+Todos os comandos abaixo rodam em `gintama-genius-web/`:
+
 ```bash
 # Executar testes (modo watch por padrão)
 pnpm test
 
 # Executar uma vez, sem watch
-pnpm test run
+pnpm exec vitest run
 
 # Executar testes com cobertura
-npx vitest run --coverage
+pnpm exec vitest run --coverage
 
 # Lint
 pnpm lint
+
+# Type check + build de produção
+pnpm build
 ```
 
 ## 📦 Build
@@ -133,10 +140,12 @@ O deployment é automatizado via GitHub Actions:
 
 | Workflow | Gatilho | Ação |
 |----------|---------|------|
-| `deploy.yml` | push em `main` ou `master` | Build da imagem Docker e push para o GHCR |
-| `validate.yml` | PR e push em `main` ou `master` | Validação reutilizável de `juninmd/base-actions` |
-| `security.yml` | push em `main` ou `master` | Gitleaks via `juninmd/base-actions` |
-| `main.yml` | PR e push em `main` | Lint, testes, build e `semantic-release` |
+| `validate.yml` | PR e push em `main`/`master` | Validação reutilizável de `juninmd/base-actions` |
+| `deploy.yml` | push em `main`/`master` | Build da imagem Docker e push para o GHCR |
+| `pages.yml` | push em `main`/`master` e execução manual | Build e deploy do app web no GitHub Pages |
+| `security.yml` | push em `main`/`master` e execução manual | Gitleaks via `juninmd/base-actions` |
+| `sast.yml` | push em `main`/`master` e execução manual | SAST (Semgrep) via `juninmd/base-actions` |
+| `release-drafter.yml` | push em `main`/`master` e PRs | Rascunho automático de release |
 
 ## 📁 Estrutura do Projeto
 
@@ -157,19 +166,18 @@ Gintama Genius/        # Versão desktop original em VB.NET (Windows Forms)
 ## ⚠️ Limitações Conhecidas
 
 > [!NOTE]
-> A cobertura de testes atual (~47% de statements) está abaixo dos limiares configurados em `vite.config.ts`, então `npx vitest run --coverage` termina com erro de threshold. `src/game/BoardScene.ts` fica fora da cobertura.
+> A cobertura atual está abaixo dos limiares configurados em `vite.config.ts` (80% statements/functions/lines, 75% branches), então `pnpm exec vitest run --coverage` termina com erro de threshold. `src/game/BoardScene.ts` fica fora da cobertura.
 
-- Os workflows `main.yml` e o fluxo descrito em [CONTRIBUTING.md](CONTRIBUTING.md) citam as branches `main`/`develop`, mas a branch padrão é `master`.
+- A branch padrão é `master`; `main` também é aceita pelos gatilhos de push/PR.
 - O recorde, o histórico de pontuação e as conquistas ficam no `localStorage` do navegador; não há servidor.
 
 ## 🔐 Variáveis de Ambiente
 
-O app não lê variáveis em runtime. Apenas o CI usa segredos:
+O app web não lê variáveis de ambiente em runtime. O CI usa apenas o token automático do GitHub Actions:
 
 | Variável | Descrição | Obrigatória |
 |----------|-----------|-------------|
-| `ENV_PRODUCTION` | Secret passado ao passo de build em `main.yml` | Não |
-| `GITHUB_TOKEN` | Token do GitHub Actions (push no GHCR, semantic-release) | Automático |
+| `GITHUB_TOKEN` | Token do GitHub Actions (push no GHCR e release drafter) | Automático |
 
 ## 🤝 Contribuindo
 

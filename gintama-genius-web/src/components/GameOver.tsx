@@ -23,20 +23,25 @@ const GameOver: React.FC<GameOverProps> = ({ score, highScore, onRestart }) => {
   const rank = getRank(score);
   const isNewRecord = score >= highScore && score > 0;
 
-  // Score Counting Animation
+  // Fixed-duration count-up: a per-point interval took 20s+ for high scores.
+  const reduceMotion =
+    typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
+  const shownScore = reduceMotion || score <= 0 ? score : displayScore;
+
   useEffect(() => {
-    let start = 0;
-    const end = score;
-    if (start === end) return;
+    if (score <= 0 || reduceMotion) return;
 
-    const timer = setInterval(() => {
-        start += 1;
-        setDisplayScore(start);
-        if (start === end) clearInterval(timer);
-    }, Math.max(20, 1000 / (end + 1)));
-
-    return () => clearInterval(timer);
-  }, [score]);
+    const start = performance.now();
+    const duration = Math.min(800, 200 + score * 10);
+    let frame = 0;
+    const tick = (now: number) => {
+      const progress = Math.min((now - start) / duration, 1);
+      setDisplayScore(Math.round(score * (1 - Math.pow(1 - progress, 3))));
+      if (progress < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [score, reduceMotion]);
 
   return (
     <div className="game-over-overlay" style={{
@@ -54,7 +59,7 @@ const GameOver: React.FC<GameOverProps> = ({ score, highScore, onRestart }) => {
              <motion.div
                 style={{ fontSize: '4rem', fontWeight: 900, color: '#023047', fontFamily: "'Space Grotesk', sans-serif" }}
              >
-                {displayScore}
+                {shownScore}
              </motion.div>
              <div style={{ fontSize: '1.2rem', color: '#666' }}>PONTOS</div>
         </div>
