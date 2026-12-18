@@ -21,6 +21,8 @@ export const HUDHeader: React.FC<HUDHeaderProps> = ({ score, level, timeLeft, di
           className="hud-item"
           style={{ cursor: 'pointer', border: 'none', background: 'transparent' }}
           title={isMuted ? 'Ativar Som' : 'Silenciar'}
+          aria-label={isMuted ? 'Ativar Som' : 'Silenciar'}
+          aria-pressed={isMuted}
         >
           {isMuted ? <VolumeX size={20} color="#ff0055" /> : <Volume2 size={20} color="#00f3ff" />}
         </button>

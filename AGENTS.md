@@ -19,7 +19,7 @@ All web commands run in `gintama-genius-web/`:
 - Test: `pnpm run test` (Vitest). Coverage: `pnpm exec vitest run --coverage`
 - Preview: `pnpm run preview`
 
-CI (`.github/workflows/main.yml`) runs lint, test and build in `gintama-genius-web/`, then `npx semantic-release` on `master`.
+CI runs through `.github/workflows/validate.yml` (reusable `juninmd/base-actions` workflow); `deploy.yml` builds/pushes the Docker image and `pages.yml` deploys the web build to GitHub Pages.
 
 ## Structure
 
@@ -29,7 +29,7 @@ CI (`.github/workflows/main.yml`) runs lint, test and build in `gintama-genius-w
 - `src/hooks/`: game logic (`useGameLogic.ts`), `game/` engine hooks (sequence, timer, score, audio), history and achievements
 - `src/utils/`, `src/constants.ts`, `src/styles/`: helpers and CSS
 - `Gintama Genius/`: VB.NET desktop app (legacy)
-- `.github/workflows/`: root CI (`main.yml`), `validate.yml` (reusable from `juninmd/base-actions`), `deploy.yml`, `pages.yml`, `sast.yml`, `security.yml`
+- `.github/workflows/`: `validate.yml` (reusable from `juninmd/base-actions`), `deploy.yml`, `pages.yml`, `sast.yml`, `security.yml`, `release-drafter.yml`
 
 ## Conventions
 

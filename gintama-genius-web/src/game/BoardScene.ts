@@ -19,6 +19,7 @@ export class BoardScene extends Phaser.Scene {
   private ready = false;
   private pending: number | null = null;
   private emitters = new Map<number, Phaser.GameObjects.Particles.ParticleEmitter>();
+  private levelTweens = new Map<number, Phaser.Tweens.Tween>();
 
   constructor(bridge: BoardBridge) {
     super('BoardScene');
@@ -59,8 +60,14 @@ export class BoardScene extends Phaser.Scene {
   }
 
   private tweenLevel(color: number, to: number): void {
-    const state = { v: this.level.get(color) ?? 0 };
-    this.tweens.add({
+    const current = this.level.get(color) ?? 0;
+    this.levelTweens.get(color)?.stop();
+    this.levelTweens.delete(color);
+
+    if (Math.abs(current - to) < 0.001) return;
+
+    const state = { v: current };
+    const tween = this.tweens.add({
       targets: state,
       v: to,
       duration: to ? 80 : 220,
@@ -68,7 +75,11 @@ export class BoardScene extends Phaser.Scene {
         this.level.set(color, state.v);
         this.drawSlice(color);
       },
+      onComplete: () => {
+        this.levelTweens.delete(color);
+      },
     });
+    this.levelTweens.set(color, tween);
   }
 
   private drawSlice(color: number): void {

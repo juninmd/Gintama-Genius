@@ -10,29 +10,30 @@ Seja respeitoso e construtivo. Lembre-se: "Zura ja nai, Katsura da!"
 
 ### Quality Gates (Obrigatórios)
 
+Todos os comandos rodam em `gintama-genius-web/` (Node.js 22+, pnpm 9+):
+
 1. **Linting**: `pnpm lint` deve passar sem erros
-2. **TypeScript**: `npx tsc --noEmit` deve passar
-3. **Testes**: `pnpm test` deve passar com cobertura >= 80%
+2. **TypeScript**: `pnpm exec tsc --noEmit` deve passar
+3. **Testes**: `pnpm exec vitest run` deve passar (meta de cobertura: >= 80% em `vite.config.ts`)
 4. **Build**: `pnpm build` deve compilar com sucesso
 
 ### Fluxo de Trabalho
 
 ```
-feature/foo → develop (PR) → staging (deploy) → main (PR) → production
+feature/foo → master (PR) → deploy
 ```
 
-1. Crie uma branch a partir de `develop`
+1. Crie uma branch a partir de `master`
 2. Implemente a funcionalidade com testes
-3. Abra um Pull Request para `develop`
-4. Após aprovação, faça merge para `develop`
-5. O CI/CD deploya automaticamente para staging
-6. Abra PR de `develop` para `main` para produção
+3. Abra um Pull Request para `master`
+4. Após aprovação e checks verdes, faça merge em `master`
+5. O CI/CD faz deploy da imagem Docker e, no push em `master`, atualiza o GitHub Pages
 
 ## Requisitos de Código
 
 ### Testes
 
-- Mínimo 80% de cobertura (linhas, branches, funções)
+- Meta de cobertura: 80% em linhas, branches e funções (limiares em `vite.config.ts`)
 - Testes unitários para toda lógica de negócio
 - Testes de componentes para UI crítica
 - Testes de hooks para estado e efeitos
