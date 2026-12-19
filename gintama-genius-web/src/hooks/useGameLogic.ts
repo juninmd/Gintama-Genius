@@ -7,7 +7,6 @@ import { useDebugActions } from './game/useDebugActions';
 import { useGameEngine } from './game/useGameEngine';
 import { useScoreHistory } from './useScoreHistory';
 import { useAchievements } from './useAchievements';
-import { createHandleGameOver } from './game/useGameLogicHelpers';
 import {
   type Difficulty,
   type TimeMode,
@@ -41,10 +40,12 @@ export const useGameLogic = () => {
     timeMode: '60s',
   });
 
-  const { addEntry } = useScoreHistory();
-  const { recentlyUnlocked, checkAndUnlock: checkAchievements } = useAchievements();
+  const { history, addEntry, clearHistory } = useScoreHistory();
+  const { recentlyUnlocked, checkAndUnlock: checkAchievements, unlockFirstGame } = useAchievements();
 
   const gameStateRef = useRef<GameState>('IDLE');
+  const prevGameStateRef = useRef<GameState>('IDLE');
+  const peakStreakRef = useRef(0);
   const errorCountRef = useRef(0);
 
   useEffect(() => {
@@ -56,10 +57,8 @@ export const useGameLogic = () => {
         setGameState('GAME_OVER');
         playSound('gameOver');
         setIsInputLocked(true);
-        checkAchievements({ score, streak, level: 0, isHardcore: settings.difficulty === 'HARDCORE', errors: errorCountRef.current });
-        addEntry({ score, difficulty: settings.difficulty, timeMode: settings.timeMode, level: 0 });
     }
-  }, [playSound, setIsInputLocked, score, streak, settings, addEntry, checkAchievements]);
+  }, [playSound, setIsInputLocked]);
 
   const {
     timeLeft,
@@ -135,17 +134,36 @@ export const useGameLogic = () => {
     }
   }, [gameState, countdownValue, startTimer, playSequence, showFeedback]);
 
-  const handleGameOver = useCallback(
-    (finalScore: number, finalLevel: number) => {
-      createHandleGameOver(checkAchievements, addEntry, settings, streak, errorCountRef)(finalScore, finalLevel);
-    },
-    [checkAchievements, addEntry, streak, settings, errorCountRef]
-  );
+  // A wrong click resets streak before GAME_OVER renders, so keep the run's best streak for achievements.
+  useEffect(() => {
+    if (gameState === 'IDLE' || gameState === 'COUNTDOWN') {
+      peakStreakRef.current = streak;
+    } else if (streak > peakStreakRef.current) {
+      peakStreakRef.current = streak;
+    }
+  }, [gameState, streak]);
+
+  // Single place that records a finished run (time-out, wrong click or debug), exactly once per run.
+  useEffect(() => {
+    const previous = prevGameStateRef.current;
+    prevGameStateRef.current = gameState;
+    if (gameState !== 'GAME_OVER' || previous === 'GAME_OVER') return;
+
+    checkAchievements({
+      score,
+      streak: Math.max(streak, peakStreakRef.current),
+      level,
+      isHardcore: settings.difficulty === 'HARDCORE',
+      errors: errorCountRef.current,
+    });
+    unlockFirstGame();
+    addEntry({ score, difficulty: settings.difficulty, timeMode: settings.timeMode, level });
+  }, [gameState, score, streak, level, settings, addEntry, checkAchievements, unlockFirstGame]);
 
   return {
     gameState, score, level, timeLeft, activeColor, sequence, userInputIndex,
     settings, kaguraActive, streak, highScore, feedback, countdownValue, isMuted,
     toggleMute, startGame, handleColorClick, resetGame, debugActions,
-    togglePause, recentlyUnlocked, handleGameOver,
+    togglePause, recentlyUnlocked, history, clearHistory,
   };
 };
